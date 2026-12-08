@@ -510,7 +510,7 @@ device.i2c.scan({ port="PORTF" })
 - `cs_active_high` - **boolean** - If `true`, the CS pin is set high during the transaction and low once completed. Defaults to `false`
 - `miso_pull` - **string** - The pull mode on the MISO pin. Can be `"PULL_UP"`, `"PULL_DOWN"`, or `"NO_PULL"`. Defaults to `"NO_PULL"`
 
-**Note:** The pin options `sclk_pin`, `mosi_pin`, `miso_pin` and `cs_pin` must all be specified together. Providing only some of them raises an error. A single transfer may read or write at most **8191 bytes**.
+**Note:** The pin options `sclk_pin`, `mosi_pin`, `miso_pin` and `cs_pin` must all be specified together. Providing only some of them raises an error. A single transfer may read or write at most **8191 bytes**. `device.spi.write()` can send more by repeating its data with `times`.
 
 #### Write then read bytes from an SPI device
 
@@ -540,22 +540,31 @@ print(data)
 #### Write bytes to an SPI device
 
 ```lua
-device.spi.write(data, { mode=0, frequency=4000 })
+device.spi.write(data, { mode=0, frequency=4000, times=1 })
 ```
 
 **Parameters**
 
 - `data` - **string** - The data to write to the device
 
+**Optional parameters**
+
+- `times` - **integer** - The number of times to write `data`, back to back with CS active throughout. Use it to fill a display area with one pixel value without building a long string. Defaults to `1`
+
 **Returns**
 
 - **nil**
+
+**Note:** `times` below `1` raises the error `times must be at least 1`. `#data * times` can be at most `frequency * 125` bytes, which the SPI clock sends in one second, such as 500000 bytes at the default 4000 kHz. A longer write raises an error such as `#data * times cannot be more than 500000 bytes at 4000 kHz`.
 
 **Example**
 
 ```lua
 -- Wake up the flash with the 0xAB command
 device.spi.write("\xAB")
+
+-- Fill a 320x170 display with red, 2 bytes per pixel
+device.spi.write("\xF8\x00", { times=320*170, frequency=8000 })
 ```
 
 ---

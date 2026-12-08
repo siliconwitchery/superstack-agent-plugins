@@ -362,7 +362,7 @@ Checked against firmware 3.0.0:
 | Lua heap | All the RAM the firmware doesn't use, about 160 KB. Still avoid large tables and long strings |
 | Storage | Up to 96 KB of flash in 4 KB blocks, holding only code |
 | I2C | 7-bit addresses (0 to 127). `write_read` is a write, a stop, then a read, never a repeated start. A transfer is at most 8191 bytes, and a stuck bus times out after 2 s with `success = false` |
-| SPI | Pin options `sclk_pin`, `mosi_pin`, `miso_pin` and `cs_pin` are all or none. At most 8191 bytes per transfer |
+| SPI | Pin options `sclk_pin`, `mosi_pin`, `miso_pin` and `cs_pin` are all or none. At most 8191 bytes per transfer. To fill a display, pass the pixel to `device.spi.write` with `times` instead of building it with `string.rep`, which can run out of memory |
 | Digital input | `get_input` and `assign_input_event` pull **down** unless `pull` says otherwise. `set_output` needs a boolean, not `1` or `0` |
 | PSM timing | Requested as a 900 s periodic update and 30 s active time, hence "up to 15 minutes". The network may grant different values |
 | State across new code | Globals and tables do not survive. Code starts from the top of `main.lua` |

@@ -225,8 +225,8 @@ callbacks and `network.assign_message_event`:
 
 ## Buffered data dies with the run
 
-Lua has no file access beyond `require`, so unsent data waits in a Lua table
-in RAM.
+Lua has no file access beyond `require` and `dofile`, so unsent data waits in
+a Lua table in RAM.
 
 - **A table is lost when the code ends, crashes, stops or restarts, when new
   code arrives, and when the device restarts.** Nothing survives the run that
@@ -240,7 +240,8 @@ in RAM.
 Code files in the bundle are read-only. Load one with `require("name")`, which
 runs `name.lua` once and returns its first value, and later calls return the
 same value. The name is a path: `require("lib/sensor")` loads
-`lib/sensor.lua`.
+`lib/sensor.lua`. `dofile("lib/sensor.lua")` runs the file on every call and
+keeps nothing.
 
 ## Retry pattern for a dropped connection
 

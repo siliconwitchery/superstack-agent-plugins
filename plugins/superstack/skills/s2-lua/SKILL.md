@@ -30,11 +30,13 @@ Superstack. These facts shape all code:
 - **Code is a bundle.** `main.lua` is the entry point. Other `.lua` files in
   the bundle load with `require("name")`, which runs `name.lua` and returns
   its first value. A file runs once, and later calls return the same value.
-  Code files are read-only.
+  `dofile("name.lua")` runs the file on every call and keeps nothing, so a
+  part of a large program takes memory only while it is in use. Code files
+  are read-only.
 - Standard libraries: basic, `math`, `string`, `table`, `utf8`, `coroutine`,
   plus a built-in `json` with `json.encode` and `json.decode`. **There is no
   `io`, `os`, `debug` or `package`,** so Lua has no file access beyond
-  `require`. Use `time.*` and `device.*` instead.
+  `require` and `dofile`. Use `time.*` and `device.*` instead.
 - New code **starts from the top of `main.lua`**. So does a restart and a
   reboot. Globals and tables never survive into the next run.
 - There is no debugger. `print()` sends one log, which the user reads with

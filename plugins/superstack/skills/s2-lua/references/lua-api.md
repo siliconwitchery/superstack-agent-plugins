@@ -93,6 +93,7 @@ Every function and constant on this page, in page order. Each links to its full 
 | [`device.power.battery.get_charging_status()`](#get-the-battery-charging-status) | Get the battery charging status |
 | [`device.power.set_vout()`](#set-the-io-voltage-for-all-ports) | Set the IO voltage for all ports |
 | [`require()`](#run-another-code-file) | Run another code file |
+| [`dofile()`](#run-a-code-file-without-keeping-it) | Run a code file without keeping it |
 | [`time.get_unix_time()`](#get-the-current-unix-timestamp) | Get the current Unix timestamp |
 | [`time.get_time_date()`](#get-the-current-time-and-date) | Get the current time and date |
 | [`device.HARDWARE_VERSION`](#hardware-version-constant) | Hardware version constant |
@@ -150,16 +151,16 @@ The device runs **Lua 5.5**. Most of the standard Lua libraries that you would f
 
 The remaining standard libraries are not included:
 
-- ❎ File IO functions - Lua has no file access beyond `require`
+- ❎ File IO functions - Lua has no file access beyond `require` and `dofile`
 - ❎ Operating system functions - Replaced by the [timekeeping](#timekeeping) and [device information](#device-information) libraries
 - ❎ Debug library
 - ❎ Package library - `require` loads [code files](#code-files) without it
 
 Three basic functions differ from desktop Lua:
 
-- `require` loads another code file. See [code files](#code-files)
+- `require` and `dofile` run another code file. See [code files](#code-files)
 - `load` accepts only text, not precompiled bytecode
-- `dofile` and `loadfile` are not available. Use `require` instead
+- `loadfile` is not available. Use `require` or `dofile` instead
 
 ---
 
@@ -1362,7 +1363,7 @@ require(name)
 
 - **any** - The value the file returns, or `true` if it returns nothing
 
-**Note:** A file runs once. Later calls with the same name return the value from the first call without running the file again. Files can require other files up to 8 levels deep. A deeper `require` raises `require is nested too deeply`, and a missing file raises `module not found`.
+**Note:** A file runs once. Later calls with the same name return the value from the first call without running the file again. Files can run other files up to 8 levels deep. Deeper nesting raises `code files are nested too deeply`, and a missing file raises `module not found`.
 
 Unlike desktop Lua, a `.` in the name is not a folder separator, so `require("lib.sensors")` looks for `lib.sensors.lua`. To put `sensors.lua` in a `lib` folder on the device, upload the folder that holds `lib`. See [what an upload sends](/pages/superstack/cli#what-an-upload-sends).
 
@@ -1372,6 +1373,29 @@ Unlike desktop Lua, a `.` in the name is not a folder separator, so `require("li
 -- sensors.lua returns a table of functions
 local sensors = require("sensors")
 print(sensors.read_temperature())
+```
+
+#### Run a code file without keeping it
+
+```lua
+dofile(path)
+```
+
+**Parameters**
+
+- `path` - **string** - The path of a code file in the bundle, including `.lua`. E.g. `"sensors.lua"`, or `"lib/sensors.lua"`
+
+**Returns**
+
+- **any** - The value the file returns
+
+**Note:** The file runs on every call, and nothing keeps its result. Its code and result take memory only while something still refers to the result, so code too large to keep in memory at once can run each part when it needs it and drop the result afterwards. `dofile` counts towards the same 8 levels of nesting as `require`, raises the same errors, and raises `only .lua files can be run` for any other path.
+
+**Example**
+
+```lua
+-- calibrate.lua is needed only once, so its memory is freed after this line
+dofile("calibrate.lua").run()
 ```
 
 ---

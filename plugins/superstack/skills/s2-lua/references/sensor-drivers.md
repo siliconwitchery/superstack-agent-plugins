@@ -10,7 +10,7 @@ How to turn an I2C or SPI sensor datasheet into a working S2 Module Lua driver. 
 - **Power:** VOUT1 feeds ports A/B/C; VOUT2 feeds D/E/F. Both rails always track the same voltage. `device.power.set_vout(v)` sets ALL ports at once, 1.8–3.3 V in 0.1 V steps, 100 mA per rail. **The rails boot live at 1.8 V** — a 3.3 V sensor on an unconfigured port half-works with marginal I2C signaling rather than failing cleanly, so always `device.power.set_vout(3.3)` before first sensor contact.
 - **`device.sleep(t)` takes SECONDS** (e.g. `device.sleep(0.01)` = 10 ms). Datasheet conversion times are usually in ms — divide by 1000.
 - **I2C return values differ by call.** `read` and `write_read` return `{ success, data, value }`; `write` returns `{ success }` only (no `data`/`value`); `scan` returns `nil` — its results appear in the logs, so there's nothing to check. Always check `.success` after `read`, `write_read`, and `write`. SPI, UART, analog, and digital calls have **no** success flag — validate SPI sensors by reading a known ID register instead.
-- No `io`, `os`, `debug` or `package`. A driver can live in its own bundle file, loaded with `require("name")`, which runs the file again on every call, so require it once. Code starts from the top of `main.lua` on new code, a restart or a reboot, so setup sequences must be idempotent.
+- No `io`, `os`, `debug` or `package`. A driver can live in its own bundle file, loaded with `require("name")`, which runs the file once and returns the same value on later calls. Code starts from the top of `main.lua` on new code, a restart or a reboot, so setup sequences must be idempotent.
 
 ## The methodology
 

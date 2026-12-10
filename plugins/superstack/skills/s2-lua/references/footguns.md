@@ -189,7 +189,7 @@ Use this for remote configuration instead of uploading new code.
 | API | Failure surface |
 |---|---|
 | `device.i2c.read/write/write_read` | returns a table with a `success` boolean. **Always check it** |
-| `device.spi.*`, `device.uart.*`, `device.pdm.*`, `device.ws2812.*`, `device.analog.*`, `device.digital.*` | no success flag. Bad arguments and failures raise |
+| `device.spi.*`, `device.uart.*`, `device.pdm.*`, `device.ws2812.*`, `device.analog.*`, `device.digital.*`, `dsp.*` | no success flag. Bad arguments and failures raise |
 | `device.i2c.scan` | returns nil. Each result line is a separate log |
 | network calls | return `response, error`. Bad URLs, headers and oversized bodies raise |
 
@@ -353,14 +353,14 @@ Checked against firmware 3.0.0:
 
 | Behaviour | Fact |
 |---|---|
-| Lua version | **5.5**, with 64-bit integers. Libraries: base, coroutine, table, string, math, utf8, and a `json` table. **No `io`, `os`, `debug` or `package`**. `load` accepts text only |
+| Lua version | **5.5**, with 64-bit integers. Libraries: base, coroutine, table, string, math, utf8, a `json` table and a `dsp` table. **No `io`, `os`, `debug` or `package`**. `load` accepts text only |
 | `json` | `json.encode(value)`, `json.decode(text)` and `json.null`. Both raise on bad input. Nesting is limited to 16 levels |
 | `print` | Joins its arguments with tabs into **one** log. A log over about 2 KB, or one that arrives while the 2 KB send queue is full, is dropped whole without notice. Logs never block |
 | Runtime error | The code stops. `superstack device list` shows `crashed`, and the log shows `Code crashed: main.lua:<line>: <message>`. It does not restart until new code, a start or restart, or a reboot |
 | Crash at boot | If the code made the device reboot, for example by refusing to stop, it is not started again at the next boot. The log says so |
 | Busy loop | Does not harm the device. Lua runs at the lowest priority, and an instruction hook delivers stops and events. The cost is power, so always sleep in the main loop |
 | Event handlers during `device.sleep()` | Run within about 100 ms, then the sleep resumes. Shared state they touch can change across any `sleep()` |
-| Lua heap | All the RAM the firmware doesn't use, about 160 KB. Still avoid large tables and long strings |
+| Lua heap | All the RAM the firmware doesn't use, about 158 KB. The libraries take about 20 KB, and compiled code shares the rest. See [Memory and speed](lua-api.md#memory-and-speed) |
 | Storage | Up to 96 KB of flash in 4 KB blocks, holding only code |
 | I2C | 7-bit addresses (0 to 127). `write_read` is a write, a stop, then a read, never a repeated start. A transfer is at most 8191 bytes, and a stuck bus times out after 2 s with `success = false` |
 | SPI | Pin options `sclk_pin`, `mosi_pin`, `miso_pin` and `cs_pin` are all or none. At most 8191 bytes per transfer. To fill a display, pass the pixel to `device.spi.write` with `times` instead of building it with `string.rep`, which can run out of memory |

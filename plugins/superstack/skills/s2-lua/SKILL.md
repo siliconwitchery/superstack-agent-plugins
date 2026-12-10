@@ -111,9 +111,9 @@ in [references/footguns.md](references/footguns.md).
    2 KB, or one that arrives while the send queue is full, is dropped without
    notice. Log lightly.
 9. **Error models differ**: I2C calls return `{ success = boolean, ... }`, so
-   always check it. SPI, UART, PDM, WS2812, analog and digital calls raise on
-   failure, so wrap risky sections in `pcall`. Handlers cannot yield, and an
-   error inside one crashes the program.
+   always check it. SPI, UART, PDM, WS2812, analog, digital and `dsp` calls
+   raise on failure, so wrap risky sections in `pcall`. Handlers cannot yield,
+   and an error inside one crashes the program.
 10. **Buffered data dies with the run**: unsent data waits in a Lua table in
     RAM, which is lost when the code ends, crashes, stops, restarts or is
     replaced, and when the device restarts. A table that outgrows free memory
@@ -134,6 +134,8 @@ in [references/footguns.md](references/footguns.md).
 
 - Exact signatures, parameters and return shapes for every Lua API:
   [references/lua-api.md](references/lua-api.md)
+- Running out of memory, operation costs, and making code leaner or faster:
+  [Memory and speed](references/lua-api.md#memory-and-speed)
 - Pin names, analog capability, port and rail map, Qwiic order:
   [references/pinout.md](references/pinout.md)
 - Writing a driver for a new I2C or SPI sensor from its datasheet:

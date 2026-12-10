@@ -4,7 +4,7 @@ description: >-
   Writes and reviews Lua code for the Silicon Witchery S2 Module (nRF9151-based
   LTE-M and GNSS cellular module) running on Superstack. Covers digital and
   analog IO on PORTA-PORTF, I2C, SPI, UART, PWM, PDM microphones, WS2812
-  LEDs, GPS, power and battery, REST calls from the device, messages from the
+  LEDs, spectra, sound levels and filters, GPS, power and battery, REST calls from the device, messages from the
   user's own project, sleep and timing, and writing I2C sensor drivers from
   datasheets.
   Use when the user mentions the S2 Module, Superstack device code or Lua,
@@ -34,7 +34,8 @@ Superstack. These facts shape all code:
   part of a large program takes memory only while it is in use. Code files
   are read-only.
 - Standard libraries: basic, `math`, `string`, `table`, `utf8`, `coroutine`,
-  plus a built-in `json` with `json.encode` and `json.decode`. **There is no
+  plus a built-in `json` with `json.encode` and `json.decode`, and `dsp` for
+  spectra, RMS levels and filters in C. **There is no
   `io`, `os`, `debug` or `package`,** so Lua has no file access beyond
   `require` and `dofile`. Use `time.*` and `device.*` instead.
 - New code **starts from the top of `main.lua`**. So does a restart and a

@@ -4,7 +4,7 @@ description: >-
   Writes and reviews Lua code for the Silicon Witchery S2 Module (nRF9151-based
   LTE-M and GNSS cellular module) running on Superstack. Covers digital and
   analog IO on PORTA-PORTF, I2C, SPI, UART, PWM, PDM microphones, WS2812
-  LEDs, GPS, power and battery, REST calls from the device, messages from the
+  LEDs, spectra, sound levels and filters, GPS, power and battery, REST calls from the device, messages from the
   user's own project, sleep and timing, and writing I2C sensor drivers from
   datasheets.
   Use when the user mentions the S2 Module, Superstack device code or Lua,
@@ -30,11 +30,14 @@ Superstack. These facts shape all code:
 - **Code is a bundle.** `main.lua` is the entry point. Other `.lua` files in
   the bundle load with `require("name")`, which runs `name.lua` and returns
   its first value. A file runs once, and later calls return the same value.
-  Code files are read-only.
+  `dofile("name.lua")` runs the file on every call and keeps nothing, so a
+  part of a large program takes memory only while it is in use. Code files
+  are read-only.
 - Standard libraries: basic, `math`, `string`, `table`, `utf8`, `coroutine`,
-  plus a built-in `json` with `json.encode` and `json.decode`. **There is no
+  plus a built-in `json` with `json.encode` and `json.decode`, and `dsp` for
+  spectra, RMS levels and filters in C. **There is no
   `io`, `os`, `debug` or `package`,** so Lua has no file access beyond
-  `require`. Use `time.*` and `device.*` instead.
+  `require` and `dofile`. Use `time.*` and `device.*` instead.
 - New code **starts from the top of `main.lua`**. So does a restart and a
   reboot. Globals and tables never survive into the next run.
 - There is no debugger. `print()` sends one log, which the user reads with
@@ -108,9 +111,9 @@ in [references/footguns.md](references/footguns.md).
    2 KB, or one that arrives while the send queue is full, is dropped without
    notice. Log lightly.
 9. **Error models differ**: I2C calls return `{ success = boolean, ... }`, so
-   always check it. SPI, UART, PDM, WS2812, analog and digital calls raise on
-   failure, so wrap risky sections in `pcall`. Handlers cannot yield, and an
-   error inside one crashes the program.
+   always check it. SPI, UART, PDM, WS2812, analog, digital and `dsp` calls
+   raise on failure, so wrap risky sections in `pcall`. Handlers cannot yield,
+   and an error inside one crashes the program.
 10. **Buffered data dies with the run**: unsent data waits in a Lua table in
     RAM, which is lost when the code ends, crashes, stops, restarts or is
     replaced, and when the device restarts. A table that outgrows free memory
@@ -131,6 +134,8 @@ in [references/footguns.md](references/footguns.md).
 
 - Exact signatures, parameters and return shapes for every Lua API:
   [references/lua-api.md](references/lua-api.md)
+- Running out of memory, operation costs, and making code leaner or faster:
+  [Memory and speed](references/lua-api.md#memory-and-speed)
 - Pin names, analog capability, port and rail map, Qwiic order:
   [references/pinout.md](references/pinout.md)
 - Writing a driver for a new I2C or SPI sensor from its datasheet:

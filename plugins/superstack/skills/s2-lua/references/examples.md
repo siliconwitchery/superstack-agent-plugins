@@ -2,26 +2,32 @@
 
 Full S2 Module Lua programs. The ground rules: code starts from the top of `main.lua` on new code, a restart or a reboot; there is no `io`, `os` or `package`; tables and globals never survive into the next run; data leaves through a REST call to the user's own endpoint, and arrives as a message from the user's project.
 
-## Official examples index (s2-lua-examples repo)
+## Official examples index
 
-Repository: <https://github.com/siliconwitchery/s2-lua-examples>
+Each example is a docs page with its parts, wiring, code and explanation. Fetch a page's Markdown source from `https://raw.githubusercontent.com/siliconwitchery/docs/main/pages/superstack/examples/<name>.md`, or the index from `https://raw.githubusercontent.com/siliconwitchery/docs/main/pages/superstack/examples.md`.
 
-Single-sensor drivers:
+Single sensors:
 
-- [`adafruit_bmp280.lua`](https://github.com/siliconwitchery/s2-lua-examples/blob/main/adafruit_bmp280.lua) — Barometric pressure + temperature; reads the on-chip calibration block and runs the Bosch compensation algorithm.
-- [`adafruit_ina237.lua`](https://github.com/siliconwitchery/s2-lua-examples/blob/main/adafruit_ina237.lua) — Voltage, current, and power monitoring on a shunt resistor.
-- [`adafruit_mcp9808.lua`](https://github.com/siliconwitchery/s2-lua-examples/blob/main/adafruit_mcp9808.lua) — Precision temperature; demonstrates manufacturer-ID probing and sign-flag handling.
-- [`adafruit_mlx90393.lua`](https://github.com/siliconwitchery/s2-lua-examples/blob/main/adafruit_mlx90393.lua) — 3-axis magnetic field strength.
-- [`adafruit_vl53l0x.lua`](https://github.com/siliconwitchery/s2-lua-examples/blob/main/adafruit_vl53l0x.lua) — Laser time-of-flight distance measurement.
-- [`sparkfun_as7343.lua`](https://github.com/siliconwitchery/s2-lua-examples/blob/main/sparkfun_as7343.lua) — 12-channel spectral light sensing.
-- [`sparkfun_cap1203.lua`](https://github.com/siliconwitchery/s2-lua-examples/blob/main/sparkfun_cap1203.lua) — 3-pad capacitive touch input.
-- [`sparkfun_vcnl4040.lua`](https://github.com/siliconwitchery/s2-lua-examples/blob/main/sparkfun_vcnl4040.lua) — Ambient light; demonstrates little-endian registers and split write/read transactions.
+- [`bmp280`](https://raw.githubusercontent.com/siliconwitchery/docs/main/pages/superstack/examples/bmp280.md): BMP280 barometric pressure and temperature; reads the on-chip calibration block and runs the Bosch compensation.
+- [`ina237`](https://raw.githubusercontent.com/siliconwitchery/docs/main/pages/superstack/examples/ina237.md): INA237 bus voltage, current and power on a shunt resistor.
+- [`mcp9808`](https://raw.githubusercontent.com/siliconwitchery/docs/main/pages/superstack/examples/mcp9808.md): MCP9808 precision temperature; manufacturer-ID probing and sign handling.
+- [`mlx90393`](https://raw.githubusercontent.com/siliconwitchery/docs/main/pages/superstack/examples/mlx90393.md): MLX90393 magnetic field in three axes.
+- [`vl53l0x`](https://raw.githubusercontent.com/siliconwitchery/docs/main/pages/superstack/examples/vl53l0x.md): VL53L0X laser time-of-flight distance, with ST's setup sequence.
+- [`as7343`](https://raw.githubusercontent.com/siliconwitchery/docs/main/pages/superstack/examples/as7343.md): AS7343 light on 12 wavelength channels.
+- [`cap1203`](https://raw.githubusercontent.com/siliconwitchery/docs/main/pages/superstack/examples/cap1203.md): CAP1203 touches on three capacitive pads.
+- [`vcnl4040`](https://raw.githubusercontent.com/siliconwitchery/docs/main/pages/superstack/examples/vcnl4040.md): VCNL4040 ambient light; little-endian registers and split write and read transactions.
+
+Displays:
+
+- [`comic-panel`](https://raw.githubusercontent.com/siliconwitchery/docs/main/pages/superstack/examples/comic-panel.md): A comic book panel on a 7.3" e-paper display over SPI.
+- [`sunset-animation`](https://raw.githubusercontent.com/siliconwitchery/docs/main/pages/superstack/examples/sunset-animation.md): An animated scene on a 1.9" ST7789 display over SPI.
 
 Complete applications:
 
-- [`air-quality-monitor.lua`](https://github.com/siliconwitchery/s2-lua-examples/blob/main/air-quality-monitor.lua) — SHT45 + ENS160 with cross-sensor calibration and relay-driven fan control (the blog build; note it skips SHT4x CRC validation — see `sensor-drivers.md` for the CRC-checked version).
-- [`embedded-world-badge.lua`](https://github.com/siliconwitchery/s2-lua-examples/blob/main/embedded-world-badge.lua) — Conference badge combining temperature, eCO₂, NFC, and a transparent display.
-- [`weather-station.lua`](https://github.com/siliconwitchery/s2-lua-examples/blob/main/weather-station.lua) — SHT45 + BMP280 station computing dew point (Magnus formula), sea-level pressure, and a 3-hour pressure-tendency storm forecast with IIR filtering.
+- [`air-quality-monitor`](https://raw.githubusercontent.com/siliconwitchery/docs/main/pages/superstack/examples/air-quality-monitor.md): SHT45 and ENS160 with ambient compensation, and a fan switched through a relay with hysteresis.
+- [`conference-badge`](https://raw.githubusercontent.com/siliconwitchery/docs/main/pages/superstack/examples/conference-badge.md): Conference badge with an NFC tag that counts scans, temperature, eCO₂ and a transparent OLED.
+- [`weather-station`](https://raw.githubusercontent.com/siliconwitchery/docs/main/pages/superstack/examples/weather-station.md): SHT45 and BMP280 with dew point, sea-level pressure and a 3-hour pressure-trend storm forecast.
+- [`vu-meter`](https://raw.githubusercontent.com/siliconwitchery/docs/main/pages/superstack/examples/vu-meter.md): PDM microphone driving a ring of RGBW LEDs with the sound level.
 
 ---
 

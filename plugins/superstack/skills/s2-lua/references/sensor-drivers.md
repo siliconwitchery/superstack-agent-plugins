@@ -1,6 +1,6 @@
 # Writing sensor drivers from a datasheet
 
-How to turn an I2C or SPI sensor datasheet into a working S2 Module Lua driver. Use only the functions, options and return fields shown here or in `lua-api.md`. Do not invent others.
+How to turn an I2C or SPI sensor datasheet into a working S2 Module Lua driver. Use only the functions, options and return fields shown here or in the Lua reference. Do not invent others.
 
 ## Hardware facts you must respect
 

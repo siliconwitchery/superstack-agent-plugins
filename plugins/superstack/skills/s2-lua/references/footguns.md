@@ -360,7 +360,7 @@ Checked against firmware 3.0.0:
 | Crash at boot | If the code made the device reboot, for example by refusing to stop, it is not started again at the next boot. The log says so |
 | Busy loop | Does not harm the device. Lua runs at the lowest priority, and an instruction hook delivers stops and events. The cost is power, so always sleep in the main loop |
 | Event handlers during `device.sleep()` | Run within about 100 ms, then the sleep resumes. Shared state they touch can change across any `sleep()` |
-| Lua heap | All the RAM the firmware doesn't use, about 158 KB. The libraries take about 20 KB, and compiled code shares the rest. See [Memory and speed](lua-api.md#memory-and-speed) |
+| Lua heap | All the RAM the firmware doesn't use, about 158 KB. The libraries take about 20 KB, and compiled code shares the rest. See the Lua reference's "Memory and speed" section |
 | Storage | Up to 96 KB of flash in 4 KB blocks, holding only code |
 | I2C | 7-bit addresses (0 to 127). `write_read` is a write, a stop, then a read, never a repeated start. A transfer is at most 8191 bytes, and a stuck bus times out after 2 s with `success = false` |
 | SPI | Pin options `sclk_pin`, `mosi_pin`, `miso_pin` and `cs_pin` are all or none. At most 8191 bytes per transfer. To fill a display, pass the pixel to `device.spi.write` with `times` instead of building it with `string.rep`, which can run out of memory |

@@ -70,13 +70,11 @@ plugins/superstack/                 The plugin
   .claude-plugin/plugin.json
   skills/s2-lua/                    Lua skill
   skills/superstack-cli/            CLI skill
-scripts/                            CI tooling (reference generation from the docs repo)
 ```
 
-Reference files under `references/` marked `GENERATED` come from the
-[siliconwitchery/docs](https://github.com/siliconwitchery/docs) repo through
-`scripts/generate-references.py`. Edit the docs, not the generated files.
-Everything else is maintained here.
+The skills fetch the Lua and API references from their Markdown sources in the
+[siliconwitchery/docs](https://github.com/siliconwitchery/docs) repo, so edit
+those there. Everything else is maintained here.
 
 ## License
 

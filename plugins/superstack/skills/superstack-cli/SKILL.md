@@ -205,10 +205,11 @@ The user's software reaches a device with a fleet key over plain HTTPS.
 4. The device receives the message at its next check-in, through
    `network.assign_message_event` in its Lua (see the `s2-lua` skill).
 
-Full reference: [references/api.md](references/api.md).
+Full reference: the API page, fetched from its Markdown source at
+https://raw.githubusercontent.com/siliconwitchery/docs/main/pages/superstack/api.md
 
 Don't invent commands, endpoints, webhooks or a WebSocket API. Use only what
-`superstack help` and the references document.
+`superstack help` and the API page document.
 
 ## Checklist
 

@@ -12,8 +12,8 @@ description: >-
 license: Apache-2.0
 compatibility: >-
   No toolchain needed. Code reaches the device over cellular through the
-  Superstack CLI (see the superstack-cli skill). This skill needs no network
-  access itself.
+  Superstack CLI (see the superstack-cli skill). This skill fetches the Lua
+  reference from GitHub, so it needs network access.
 metadata:
   vendor: siliconwitchery
   docs: https://docs.siliconwitchery.com/pages/superstack/lua
@@ -132,10 +132,11 @@ in [references/footguns.md](references/footguns.md).
 
 ## Where to look things up
 
-- Exact signatures, parameters and return shapes for every Lua API:
-  [references/lua-api.md](references/lua-api.md)
+- Exact signatures, parameters and return shapes for every Lua API: the Lua
+  reference, fetched from its Markdown source at
+  https://raw.githubusercontent.com/siliconwitchery/docs/main/pages/superstack/lua.md
 - Running out of memory, operation costs, and making code leaner or faster:
-  [Memory and speed](references/lua-api.md#memory-and-speed)
+  the Lua reference's "Memory and speed" section
 - Pin names, analog capability, port and rail map, Qwiic order:
   [references/pinout.md](references/pinout.md)
 - Writing a driver for a new I2C or SPI sensor from its datasheet:
@@ -165,8 +166,8 @@ When the user names a sensor part number, such as "read a BMP280 on PORTA":
 Before delivering S2 Lua code, verify:
 
 - [ ] Every pin name exists, and analog pins are analog-capable (pinout.md)
-- [ ] Every API call matches a signature in lua-api.md or footguns.md, with no
-      invented functions
+- [ ] Every API call matches a signature in the Lua reference or
+      footguns.md, with no invented functions
 - [ ] Units: sleep in seconds, Unix time in ms, voltages from the valid lists
 - [ ] Every I2C result checks `.success`. Fragile sections and handlers that
       parse outside input are wrapped in `pcall`

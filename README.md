@@ -1,5 +1,10 @@
 # Superstack agent plugins
 
+> [!IMPORTANT]
+> The Superstack connector replaces this plugin, which is no longer maintained. Add the connector to Claude, ChatGPT, Claude Code or Codex as the [getting started guide](https://docs.siliconwitchery.com/pages/s2-superstack#step-1-add-superstack-to-your-ai-app) describes. It gives your AI app the S2 docs and every Superstack feature.
+>
+> To remove the plugin from Claude Code, run `/plugin uninstall superstack@siliconwitchery`.
+
 Agent plugins for the [S2 Module](https://docs.siliconwitchery.com/pages/s2-module)
 and [Superstack](https://docs.siliconwitchery.com/pages/superstack). They teach
 Claude Code, Codex and other coding agents to write S2 Lua and to drive

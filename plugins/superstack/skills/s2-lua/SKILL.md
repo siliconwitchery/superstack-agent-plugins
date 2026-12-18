@@ -3,7 +3,7 @@ name: s2-lua
 description: >-
   Writes and reviews Lua code for the Silicon Witchery S2 Module (nRF9151-based
   LTE-M and GNSS cellular module) running on Superstack. Covers digital and
-  analog IO on PORTA-PORTF, I2C, SPI, UART, PWM, PDM microphones, WS2812
+  analog IO on PORTA-PORTF, pulse counting, I2C, SPI, UART, PWM, PDM microphones, WS2812
   LEDs, spectra, sound levels and filters, GPS, power and battery, REST calls from the device, messages from the
   user's own project, sleep and timing, and writing I2C sensor drivers from
   datasheets.
@@ -111,8 +111,8 @@ in [references/footguns.md](references/footguns.md).
    2 KB, or one that arrives while the send queue is full, is dropped without
    notice. Log lightly.
 9. **Error models differ**: I2C calls return `{ success = boolean, ... }`, so
-   always check it. SPI, UART, PDM, WS2812, analog, digital and `dsp` calls
-   raise on failure, so wrap risky sections in `pcall`. Handlers cannot yield,
+   always check it. SPI, UART, PDM, WS2812, analog, digital, pulse and `dsp`
+   calls raise on failure, so wrap risky sections in `pcall`. Handlers cannot yield,
    and an error inside one crashes the program.
 10. **Buffered data dies with the run**: unsent data waits in a Lua table in
     RAM, which is lost when the code ends, crashes, stops, restarts or is

@@ -27,6 +27,7 @@ Complete, ready-to-run code is in the example repository. If you write code with
   - [Write fast code](#write-fast-code)
 - [Hardware libraries](#hardware-libraries)
   - [Digital IO](#digital-io)
+  - [Pulse counting](#pulse-counting)
   - [PWM output](#pwm-output)
   - [Analog input](#analog-input)
   - [I2C communication](#i2c-communication)
@@ -61,6 +62,9 @@ Every function and constant on this page, in page order. Each links to its full 
 | [`device.digital.get_input()`](#get-the-digital-value-on-a-pin) | Get the digital value on a pin |
 | [`device.digital.assign_input_event()`](#assign-an-event-handler-for-a-pin-input-change) | Assign an event handler for a pin input change |
 | [`device.digital.unassign_input_event()`](#disable-an-input-event-handler-on-a-pin) | Disable an input event handler on a pin |
+| [`device.pulse.start_counting()`](#start-counting-pulses-on-a-pin) | Start counting pulses on a pin |
+| [`device.pulse.get_count()`](#get-the-pulse-count-on-a-pin) | Get the pulse count on a pin |
+| [`device.pulse.stop_counting()`](#stop-counting-pulses-on-a-pin) | Stop counting pulses on a pin |
 | [`device.pwm.set_output()`](#output-a-pwm-signal-on-a-pin) | Output a PWM signal on a pin |
 | [`device.analog.get_input()`](#read-the-analog-value-on-a-pin) | Read the analog value on a pin |
 | [`device.analog.get_differential_input()`](#read-the-differential-analog-value-across-two-pins) | Read the differential analog value across two pins |
@@ -302,6 +306,8 @@ device.digital.assign_input_event(pin, handler, { pull="PULL_DOWN" })
 
 **Note:** If the pin changes several times before the handler runs, the handler runs once, with the latest state. Using the pin for anything else, such as PWM, an analog read or I2C, stops the handler firing.
 
+If the pins with input events or pulse counting together change more than 40,000 times a second, the S2 turns off the pin with the most changes, so that a fast signal can't stop it working. Its handler stops firing until it is assigned again. See the [limit](#start-counting-pulses-on-a-pin).
+
 **Example**
 
 ```lua
@@ -338,6 +344,108 @@ device.digital.unassign_input_event(pin)
 ```lua
 -- Disable the event and detach the pin from the handler
 device.digital.unassign_input_event("C3")
+```
+
+---
+
+### Pulse counting
+
+#### Start counting pulses on a pin
+
+```lua
+device.pulse.start_counting(pin, { edge="RISING", pull="PULL_DOWN", debounce=0 })
+```
+
+**Parameters**
+
+- `pin` - **string** - The pin name. E.g. `"A0"`
+
+**Optional parameters**
+
+- `edge` - **string** - The edge that counts as a pulse. Can be `"RISING"` or `"FALLING"`
+- `pull` - **string** - The pull mode on the pin. Can be `"PULL_UP"`, `"PULL_DOWN"`, or `"NO_PULL"`
+- `debounce` - **integer** - An edge counts only if the pin was steady for this many milliseconds before it. From `0` to `1000`. Set it for a switch whose contacts bounce, such as the reed switch in a rain gauge or an anemometer. A value outside that range raises `debounce must be from 0 to 1000 ms`
+
+**Returns**
+
+- **nil**
+
+**Note:** The S2 counts pulses without running any Lua, so it counts during `device.sleep()`, handlers and network requests. Starting again on a pin that is counting sets its count back to zero. Using the pin for anything else, such as `device.digital.get_input()` or PWM, stops counting.
+
+All the pins that count pulses or have an input event can together take up to 20,000 pulses a second, which is 40,000 changes. Above 10,000 a second, up to 1 pulse in 1,000 can be missed while the S2 sends data. When the pins go over the limit, the S2 turns off the pin with the most changes, so that a fast signal can't stop it working. Calling `device.pulse.get_count()` on that pin raises `pulses too fast`. Start counting again to turn it back on.
+
+The count is kept only while the code runs. It starts from zero each time the code starts, and when the S2 restarts. To keep a total, such as an energy meter reading, add each count to a total kept by your own project.
+
+**Example**
+
+```lua
+-- Count the tips of a rain gauge on C0, a reed switch to ground that tips every 0.2 mm
+device.pulse.start_counting("C0", { edge="FALLING", pull="PULL_UP", debounce=50 })
+
+while true do
+    device.sleep(3600)
+    local tips = device.pulse.get_count("C0", { reset=true })
+    print("Rain in the last hour: " .. tips * 0.2 .. " mm")
+end
+```
+
+---
+
+#### Get the pulse count on a pin
+
+```lua
+device.pulse.get_count(pin, { reset=false })
+```
+
+**Parameters**
+
+- `pin` - **string** - The pin name. E.g. `"A0"`
+
+**Optional parameters**
+
+- `reset` - **boolean** - If `true`, sets the count and its time back to zero. No pulse is lost between the read and the reset
+
+**Returns**
+
+- **integer** - The pulses counted since counting started or was last reset
+- **number** - The seconds over which they were counted. Use it to work out a rate, such as wind speed or flow, because a loop that sleeps runs a little longer than its sleep
+
+**Note:** If the pin isn't counting, the call raises `pin is not counting`. If the S2 turned the pin off for changing too fast, it raises `pulses too fast`. See the [limit](#start-counting-pulses-on-a-pin).
+
+**Example**
+
+```lua
+-- Report wind speed from a cup anemometer on C1, where one pulse per second is 2.4 km/h
+device.pulse.start_counting("C1", { edge="FALLING", pull="PULL_UP", debounce=5 })
+
+while true do
+    device.sleep(60)
+    local count, seconds = device.pulse.get_count("C1", { reset=true })
+    print("Wind: " .. count / seconds * 2.4 .. " km/h")
+end
+```
+
+---
+
+#### Stop counting pulses on a pin
+
+```lua
+device.pulse.stop_counting(pin)
+```
+
+**Parameters**
+
+- `pin` - **string** - The pin name. E.g. `"A0"`
+
+**Returns**
+
+- **nil**
+
+**Example**
+
+```lua
+-- Stop counting pulses on C0
+device.pulse.stop_counting("C0")
 ```
 
 ---

@@ -11,6 +11,7 @@ bricked. Each item is checked against the firmware source or the S2 datasheet.
 - [User data spends credit](#user-data-spends-credit)
 - [Network calls](#network-calls)
 - [Messages from the user's project](#messages-from-the-users-project)
+- [Encryption keys live in the code](#encryption-keys-live-in-the-code)
 - [Error handling differs per bus](#error-handling-differs-per-bus)
 - [Handlers cannot yield, and their errors crash the code](#handlers-cannot-yield-and-their-errors-crash-the-code)
 - [Buffered data dies with the run](#buffered-data-dies-with-the-run)
@@ -184,12 +185,37 @@ end)
 
 Use this for remote configuration instead of uploading new code.
 
+## Encryption keys live in the code
+
+`crypto.encrypt(key, plaintext)` and `crypto.decrypt(key, ciphertext)` use
+AES-GCM with a 16 or 32-byte key. Superstack then relays and queues only the
+encrypted bytes.
+
+- The key is in the code, which Superstack stores and the owner and any member
+  of the fleet can download. Never tell the user that Superstack cannot read
+  the data.
+- AES-GCM does not stop an old message being sent again. Put a counter or the
+  time in each message when a repeat would do harm, such as a command to
+  open a lock.
+- `encrypt` returns a 12-byte nonce, the ciphertext, then a 16-byte tag, 28
+  bytes more than the plaintext. A body or message holds at most 4096 bytes,
+  so encrypt at most 4068. In Python,
+  `AESGCM(key).decrypt(data[:12], data[12:], None)` reads it.
+- `decrypt` returns `nil` for data that was changed or encrypted with another
+  key. Check for it before using the result.
+- Hashes, signatures and ciphertext are binary strings. Use `crypto.to_hex` or
+  `crypto.to_base64` before putting them in a header, JSON or a URL.
+- Make keys with `crypto.random`, not `math.random`. The firmware seeds
+  `math.random` from the hardware random number generator, so it is fine for
+  spreading retries across a fleet, such as `device.sleep(math.random(0, 60))`.
+
 ## Error handling differs per bus
 
 | API | Failure surface |
 |---|---|
 | `device.i2c.read/write/write_read` | returns a table with a `success` boolean. **Always check it** |
 | `device.spi.*`, `device.uart.*`, `device.pdm.*`, `device.ws2812.*`, `device.analog.*`, `device.digital.*`, `device.pulse.*`, `dsp.*` | no success flag. Bad arguments and failures raise |
+| `crypto.*` | bad arguments raise, such as a key that is not 16 or 32 bytes or invalid hex. `crypto.decrypt` returns `nil` for data that fails to decrypt |
 | `device.i2c.scan` | returns nil. Each result line is a separate log |
 | network calls | return `response, error`. Bad URLs, headers and oversized bodies raise |
 
@@ -353,7 +379,7 @@ Checked against firmware 3.0.0:
 
 | Behaviour | Fact |
 |---|---|
-| Lua version | **5.5**, with 64-bit integers. Libraries: base, coroutine, table, string, math, utf8, a `json` table and a `dsp` table. **No `io`, `os`, `debug` or `package`**. `load` accepts text only |
+| Lua version | **5.5**, with 64-bit integers. Libraries: base, coroutine, table, string, math, utf8, a `json` table, a `dsp` table and a `crypto` table. **No `io`, `os`, `debug` or `package`**. `load` accepts text only |
 | `json` | `json.encode(value)`, `json.decode(text)` and `json.null`. Both raise on bad input. Nesting is limited to 16 levels |
 | `print` | Joins its arguments with tabs into **one** log. A log over about 2 KB, or one that arrives while the 2 KB send queue is full, is dropped whole without notice. Logs never block |
 | Runtime error | The code stops. `superstack device list` shows `crashed`, and the log shows `Code crashed: main.lua:<line>: <message>`. It does not restart until new code, a start or restart, or a reboot |

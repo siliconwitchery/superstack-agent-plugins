@@ -5,7 +5,7 @@ description: >-
   LTE-M and GNSS cellular module) running on Superstack. Covers digital and
   analog IO on PORTA-PORTF, pulse counting, I2C, SPI, UART, PWM, PDM microphones, WS2812
   LEDs, spectra, sound levels and filters, GPS, power and battery, REST calls from the device, messages from the
-  user's own project, sleep and timing, and writing I2C sensor drivers from
+  user's own project, hashing, signing and encrypting data, sleep and timing, and writing I2C sensor drivers from
   datasheets.
   Use when the user mentions the S2 Module, Superstack device code or Lua,
   wiring sensors to an S2, or IoT code for Silicon Witchery hardware.
@@ -34,8 +34,9 @@ Superstack. These facts shape all code:
   part of a large program takes memory only while it is in use. Code files
   are read-only.
 - Standard libraries: basic, `math`, `string`, `table`, `utf8`, `coroutine`,
-  plus a built-in `json` with `json.encode` and `json.decode`, and `dsp` for
-  spectra, RMS levels and filters in C. **There is no
+  plus a built-in `json` with `json.encode` and `json.decode`, `dsp` for
+  spectra, RMS levels and filters in C, and `crypto` for SHA-256,
+  HMAC-SHA-256, AES-GCM, random bytes, hex and base64. **There is no
   `io`, `os`, `debug` or `package`,** so Lua has no file access beyond
   `require` and `dofile`. Use `time.*` and `device.*` instead.
 - New code **starts from the top of `main.lua`**. So does a restart and a
@@ -111,8 +112,9 @@ in [references/footguns.md](references/footguns.md).
    2 KB, or one that arrives while the send queue is full, is dropped without
    notice. Log lightly.
 9. **Error models differ**: I2C calls return `{ success = boolean, ... }`, so
-   always check it. SPI, UART, PDM, WS2812, analog, digital, pulse and `dsp`
-   calls raise on failure, so wrap risky sections in `pcall`. Handlers cannot yield,
+   always check it. SPI, UART, PDM, WS2812, analog, digital, pulse, `dsp` and `crypto`
+   calls raise on failure, except that `crypto.decrypt` returns `nil` for data
+   that fails to decrypt, so wrap risky sections in `pcall`. Handlers cannot yield,
    and an error inside one crashes the program.
 10. **Buffered data dies with the run**: unsent data waits in a Lua table in
     RAM, which is lost when the code ends, crashes, stops, restarts or is

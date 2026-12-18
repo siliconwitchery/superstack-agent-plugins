@@ -17,7 +17,7 @@ compatibility: >-
 metadata:
   vendor: siliconwitchery
   docs: https://docs.siliconwitchery.com/pages/superstack/lua
-  examples: https://docs.siliconwitchery.com/pages/superstack/examples
+  examples: https://github.com/siliconwitchery/s2-lua-examples
 ---
 
 # Writing Lua for the S2 Module
@@ -154,8 +154,8 @@ in [references/footguns.md](references/footguns.md).
 When the user names a sensor part number, such as "read a BMP280 on PORTA":
 
 1. Check [references/sensor-drivers.md](references/sensor-drivers.md) and the
-   docs examples, indexed at https://raw.githubusercontent.com/siliconwitchery/docs/main/pages/superstack/examples.md, for an existing driver for that part or
-   family.
+   examples repo (github.com/siliconwitchery/s2-lua-examples) for an existing
+   driver for that part or family.
 2. If none exists, follow the raw-register method in sensor-drivers.md: find
    the I2C address and key registers in the datasheet, read registers with
    `device.i2c.write_read`, handle endianness and two's complement explicitly,

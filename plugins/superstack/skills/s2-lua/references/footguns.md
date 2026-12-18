@@ -339,9 +339,6 @@ before talking to 3.3 V sensors.
 PORTA at 1.8 V and PORTD at 3.3 V. Mixed-voltage sensors need level shifting,
 or the 5 V VSYS rail with their own regulators.
 
-Many addressable LEDs, such as the WS2812B and SK6812, are rated for a supply
-of 3.5 V or more, so a port's 3.3 V runs them below their rating.
-
 ## Some settings outlive the run
 
 A restart of Lua, including new code arriving, does **not** reset:
